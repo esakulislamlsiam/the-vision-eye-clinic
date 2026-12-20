@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * JSON Flat-File Persistence for Appointments & Contact Messages
+ * Atomic File-Locked JSON Persistence for Appointments & Contact Messages
  */
 
 function storage_path(string $file): string
@@ -19,22 +19,65 @@ function read_json_store(string $file, array $default = []): array
     if (!is_file($path)) {
         return $default;
     }
-    $raw = @file_get_contents($path);
-    if ($raw === false || trim($raw) === '') {
+    $fp = @fopen($path, 'rb');
+    if ($fp === false) {
         return $default;
     }
-    $decoded = json_decode($raw, true);
-    return is_array($decoded) ? $decoded : $default;
+    try {
+        if (!flock($fp, LOCK_SH)) {
+            return $default;
+        }
+        $raw = stream_get_contents($fp);
+        if ($raw === false || trim($raw) === '') {
+            return $default;
+        }
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : $default;
+    } finally {
+        @flock($fp, LOCK_UN);
+        @fclose($fp);
+    }
 }
 
-function write_json_store(string $file, array $data): bool
+/**
+ * Runs read-modify-write inside a single exclusive file lock so concurrent requests never generate duplicate tokens.
+ */
+function mutate_json_store(string $file, callable $mutator, array $default = []): mixed
 {
     $path = storage_path($file);
-    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    if ($json === false) {
-        return false;
+    $fp = @fopen($path, 'c+b');
+    if ($fp === false) {
+        throw new RuntimeException('Unable to open storage file.');
     }
-    return @file_put_contents($path, $json, LOCK_EX) !== false;
+
+    try {
+        if (!flock($fp, LOCK_EX)) {
+            throw new RuntimeException('Unable to lock storage file.');
+        }
+
+        rewind($fp);
+        $raw = stream_get_contents($fp);
+        $data = ($raw !== false && trim($raw) !== '') ? json_decode($raw, true) : $default;
+        if (!is_array($data)) {
+            $data = $default;
+        }
+
+        $result = $mutator($data);
+        $encoded = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($encoded === false) {
+            throw new RuntimeException('JSON encoding failed.');
+        }
+
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, $encoded);
+        fflush($fp);
+
+        return $result;
+    } finally {
+        @flock($fp, LOCK_UN);
+        @fclose($fp);
+    }
 }
 
 function get_appointments(): array
@@ -42,47 +85,49 @@ function get_appointments(): array
     return read_json_store('appointments.json', []);
 }
 
-function next_serial_for_date(string $date, string $chamber): int
+function next_serial_for_date_in_list(array $all, string $date, string $chamber): int
 {
-    $all = get_appointments();
-    $count = 0;
+    $maxToken = 0;
     foreach ($all as $item) {
         if (($item['date'] ?? '') === $date && ($item['chamber'] ?? '') === $chamber && ($item['status'] ?? '') !== 'cancelled') {
-            $count++;
+            $tok = (int) ($item['token_number'] ?? 0);
+            if ($tok > $maxToken) {
+                $maxToken = $tok;
+            }
         }
     }
-    return $count + 1;
+    return $maxToken + 1;
 }
 
 function create_appointment(array $input): array
 {
-    $all = get_appointments();
-    $date = (string) ($input['date'] ?? date('Y-m-d'));
-    $chamber = (string) ($input['chamber'] ?? 'dinajpur');
-    $token = next_serial_for_date($date, $chamber);
-    $prefix = ($chamber === 'saidpur') ? 'TVS' : 'TVD';
-    $compactDate = str_replace('-', '', substr($date, 2));
-    $serialCode = sprintf('%s-%s-%02d', $prefix, $compactDate, $token);
+    return mutate_json_store('appointments.json', static function (array &$all) use ($input): array {
+        $date = (string) ($input['date'] ?? date('Y-m-d'));
+        $chamber = (($input['chamber'] ?? 'dinajpur') === 'saidpur') ? 'saidpur' : 'dinajpur';
+        $token = next_serial_for_date_in_list($all, $date, $chamber);
+        $prefix = ($chamber === 'saidpur') ? 'TVS' : 'TVD';
+        $compactDate = str_replace('-', '', substr($date, 2));
+        $serialCode = sprintf('%s-%s-%02d', $prefix, $compactDate, $token);
 
-    $record = [
-        'id'           => uniqid('apt_', true),
-        'serial_code'  => $serialCode,
-        'token_number' => $token,
-        'name'         => trim((string) ($input['name'] ?? '')),
-        'phone'        => normalize_bd_phone((string) ($input['phone'] ?? '')),
-        'age'          => trim((string) ($input['age'] ?? '')),
-        'chamber'      => $chamber,
-        'service'      => trim((string) ($input['service'] ?? '')),
-        'date'         => $date,
-        'time_slot'    => trim((string) ($input['time_slot'] ?? '')),
-        'problem'      => trim((string) ($input['problem'] ?? '')),
-        'status'       => 'pending',
-        'created_at'   => date('c'),
-    ];
+        $record = [
+            'id'           => uniqid('apt_', true),
+            'serial_code'  => $serialCode,
+            'token_number' => $token,
+            'name'         => trim((string) ($input['name'] ?? '')),
+            'phone'        => normalize_bd_phone((string) ($input['phone'] ?? '')),
+            'age'          => trim((string) ($input['age'] ?? '')),
+            'chamber'      => $chamber,
+            'service'      => trim((string) ($input['service'] ?? '')),
+            'date'         => $date,
+            'time_slot'    => trim((string) ($input['time_slot'] ?? '')),
+            'problem'      => trim((string) ($input['problem'] ?? '')),
+            'status'       => 'pending',
+            'created_at'   => date('c'),
+        ];
 
-    array_unshift($all, $record);
-    write_json_store('appointments.json', $all);
-    return $record;
+        array_unshift($all, $record);
+        return $record;
+    }, []);
 }
 
 function update_appointment_status(string $id, string $status): bool
@@ -90,41 +135,55 @@ function update_appointment_status(string $id, string $status): bool
     if (!in_array($status, ['pending', 'confirmed', 'completed', 'cancelled'], true)) {
         return false;
     }
-    $all = get_appointments();
-    foreach ($all as &$row) {
-        if (($row['id'] ?? '') === $id) {
-            $row['status'] = $status;
-            write_json_store('appointments.json', $all);
-            return true;
+
+    return (bool) mutate_json_store('appointments.json', static function (array &$all) use ($id, $status): bool {
+        foreach ($all as &$row) {
+            if (($row['id'] ?? '') === $id) {
+                $row['status'] = $status;
+                return true;
+            }
         }
-    }
-    return false;
+        return false;
+    }, []);
 }
 
 function delete_appointment(string $id): bool
 {
-    $all = get_appointments();
-    $filtered = array_values(array_filter($all, fn($r) => ($r['id'] ?? '') !== $id));
-    if (count($filtered) === count($all)) {
-        return false;
-    }
-    return write_json_store('appointments.json', $filtered);
+    return (bool) mutate_json_store('appointments.json', static function (array &$all) use ($id): bool {
+        $before = count($all);
+        $all = array_values(array_filter($all, static fn($r) => ($r['id'] ?? '') !== $id));
+        return count($all) < $before;
+    }, []);
 }
 
+/**
+ * Exact search only: full 11-digit BD mobile number OR full serial code (e.g. TVD-261220-01).
+ * Partial digits never expose other patients' records.
+ */
 function find_appointments_by_query(string $query): array
 {
     $q = trim($query);
     if ($q === '') {
         return [];
     }
+
     $qUpper = strtoupper($q);
-    $qDigits = normalize_bd_phone($q);
+    $isFullCode = (bool) preg_match('/^TV[DS]-\d{6}-\d{2,}$/', $qUpper);
+    $isFullPhone = is_valid_bd_phone($q);
+    $normalizedPhone = $isFullPhone ? normalize_bd_phone($q) : '';
+
+    if (!$isFullCode && !$isFullPhone) {
+        return [];
+    }
+
     $all = get_appointments();
     $matches = [];
     foreach ($all as $row) {
-        $codeMatch = strtoupper((string) ($row['serial_code'] ?? '')) === $qUpper;
-        $phoneMatch = $qDigits !== '' && str_contains((string) ($row['phone'] ?? ''), $qDigits);
-        if ($codeMatch || $phoneMatch) {
+        if ($isFullCode && strtoupper((string) ($row['serial_code'] ?? '')) === $qUpper) {
+            $matches[] = $row;
+            continue;
+        }
+        if ($isFullPhone && ($row['phone'] ?? '') === $normalizedPhone) {
             $matches[] = $row;
         }
     }
@@ -138,17 +197,17 @@ function get_messages(): array
 
 function create_message(array $input): array
 {
-    $msgs = get_messages();
-    $rec = [
-        'id'         => uniqid('msg_', true),
-        'name'       => trim((string) ($input['name'] ?? '')),
-        'phone'      => normalize_bd_phone((string) ($input['phone'] ?? '')),
-        'subject'    => trim((string) ($input['subject'] ?? '')),
-        'message'    => trim((string) ($input['message'] ?? '')),
-        'read'       => false,
-        'created_at' => date('c'),
-    ];
-    array_unshift($msgs, $rec);
-    write_json_store('messages.json', $msgs);
-    return $rec;
+    return mutate_json_store('messages.json', static function (array &$msgs) use ($input): array {
+        $rec = [
+            'id'         => uniqid('msg_', true),
+            'name'       => trim((string) ($input['name'] ?? '')),
+            'phone'      => normalize_bd_phone((string) ($input['phone'] ?? '')),
+            'subject'    => trim((string) ($input['subject'] ?? '')),
+            'message'    => trim((string) ($input['message'] ?? '')),
+            'read'       => false,
+            'created_at' => date('c'),
+        ];
+        array_unshift($msgs, $rec);
+        return $rec;
+    }, []);
 }

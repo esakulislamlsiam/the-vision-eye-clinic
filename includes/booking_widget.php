@@ -5,140 +5,114 @@ $prefillService = $prefillService ?? ($_GET['service'] ?? '');
 $selectedDate   = $selectedDate ?? ($_POST['date'] ?? date('Y-m-d'));
 $timeSlots      = get_time_slots();
 $services       = get_services_catalog();
+$isStatic       = STATIC_EXPORT;
 ?>
-<div id="tvec-booking-card" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-    <div class="bg-clinicBlue text-white p-5 sm:p-8 text-center border-b-4 border-clinicTeal">
-        <p class="text-xs font-heading font-semibold uppercase tracking-wider text-teal-200 mb-1">
-            <?= e(t('serialNote')) ?>
-        </p>
-        <h2 class="text-2xl sm:text-3xl font-heading font-bold"><?= e(t('appHeading')) ?></h2>
-        <p class="text-sky-100 text-sm mt-1.5 max-w-xl mx-auto"><?= e(t('appSub')) ?></p>
+<div id="tvec-booking-card" class="booking-panel">
+    <div class="booking-head">
+        <h2><?= e(t('appHeading')) ?></h2>
+        <p class="booking-sub"><?= e(t('appSub')) ?></p>
+        <p class="booking-hours-note"><?= e(t('serialNote')) ?></p>
     </div>
 
-    <div class="p-4 sm:p-8 lg:p-10">
-        <form id="tvec-booking-form" action="<?= e(page_url('appointment')) ?>" method="POST" class="space-y-5">
-            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-            <input type="hidden" name="action" value="book_appointment">
+    <form id="tvec-booking-form" action="<?= e(page_url('appointment')) ?>" method="POST" class="stack-form" novalidate>
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+        <input type="hidden" name="action" value="book_appointment">
 
-            <!-- Chamber Selection -->
-            <div>
-                <label class="block text-sm font-heading font-bold text-charcoal mb-2">
-                    <?= is_bn() ? 'কোন চেম্বারে দেখাবেন তা নির্বাচন করুন *' : 'Select Chamber Location *' ?>
+        <div class="form-two">
+            <div class="field">
+                <label for="booking-date"><?= is_bn() ? 'দেখানোর তারিখ *' : 'Preferred Date *' ?></label>
+                <input id="booking-date" type="date" name="date" required
+                       min="<?= e(date('Y-m-d')) ?>"
+                       value="<?= e($selectedDate) ?>">
+            </div>
+
+            <div class="field">
+                <label for="booking-slot"><?= is_bn() ? 'কোন সময়ে দেখাবেন *' : 'Session Time *' ?></label>
+                <select id="booking-slot" name="time_slot" required>
+                    <?php foreach ($timeSlots as $key => $slot): ?>
+                        <option value="<?= e($key) ?>" data-chamber="<?= e($slot['chamber']) ?>"><?= e($slot[APP_LANG]) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+
+        <fieldset class="chamber-fieldset">
+            <legend><?= is_bn() ? 'চেম্বার (তারিখ অনুযায়ী নির্ধারিত) *' : 'Chamber (Set automatically by date) *' ?></legend>
+            <div class="chamber-choices">
+                <label class="choice-tile">
+                    <input type="radio" name="chamber" value="dinajpur" checked>
+                    <span class="choice-body">
+                        <strong><?= e(t('dinajpurTitle')) ?> — <?= e(t('dinajpurDays')) ?></strong>
+                        <span><?= e(t('dinajpurAddr')) ?></span>
+                    </span>
                 </label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="chamber" value="dinajpur" class="peer sr-only" checked>
-                        <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-clinicBlue peer-checked:bg-clinicBlue-soft transition-colors">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-heading font-bold text-sm text-charcoal"><?= is_bn() ? 'দিনাজপুর চেম্বার' : 'Dinajpur Chamber' ?></span>
-                                <span class="text-xs font-bold bg-clinicBlue text-white px-2.5 py-0.5 rounded-full"><?= is_bn() ? 'শনি – বৃহঃ' : 'Sat – Thu' ?></span>
-                            </div>
-                            <p class="text-xs text-slate-600 mt-1"><?= e(t('dinajpurAddr')) ?></p>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="chamber" value="saidpur" class="peer sr-only">
-                        <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-clinicTeal peer-checked:bg-clinicTeal-soft transition-colors">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-heading font-bold text-sm text-charcoal"><?= is_bn() ? 'সৈয়দপুর চেম্বার' : 'Saidpur Chamber' ?></span>
-                                <span class="text-xs font-bold bg-clinicTeal text-white px-2.5 py-0.5 rounded-full"><?= is_bn() ? 'প্রতি শুক্রবার' : 'Every Friday' ?></span>
-                            </div>
-                            <p class="text-xs text-slate-600 mt-1"><?= e(t('saidpurAddr')) ?></p>
-                        </div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Date & Time Slot -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="booking-date" class="block text-sm font-heading font-semibold text-slate-700 mb-1.5">
-                        <?= is_bn() ? 'তারিখ নির্বাচন করুন *' : 'Preferred Date *' ?>
-                    </label>
-                    <input id="booking-date" type="date" name="date" required
-                           min="<?= date('Y-m-d') ?>"
-                           value="<?= e($selectedDate) ?>"
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-clinicBlue outline-none">
-                </div>
-                <div>
-                    <label for="booking-slot" class="block text-sm font-heading font-semibold text-slate-700 mb-1.5">
-                        <?= is_bn() ? 'চেম্বার ও সময় *' : 'Chamber Slot *' ?>
-                    </label>
-                    <select id="booking-slot" name="time_slot" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-clinicBlue outline-none">
-                        <?php foreach ($timeSlots as $key => $slot): ?>
-                            <option value="<?= e($key) ?>"><?= e($slot[APP_LANG]) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Patient Name & Mobile -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-heading font-semibold text-slate-700 mb-1.5">
-                        <?= is_bn() ? 'রোগীর নাম *' : 'Patient Name *' ?>
-                    </label>
-                    <input type="text" name="name" required
-                           placeholder="<?= is_bn() ? 'যেমন: মোঃ রফিকুল ইসলাম' : 'Full name' ?>"
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-clinicBlue outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-heading font-semibold text-slate-700 mb-1.5">
-                        <?= is_bn() ? 'মোবাইল নম্বর *' : 'Mobile Number *' ?>
-                    </label>
-                    <input type="tel" name="phone" required pattern="^(?:\+?88)?01[3-9]\d{8}$"
-                           placeholder="01XXXXXXXXX"
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-clinicBlue outline-none">
-                </div>
-            </div>
-
-            <!-- Age & Service -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-heading font-semibold text-slate-700 mb-1.5">
-                        <?= is_bn() ? 'বয়স *' : 'Age *' ?>
-                    </label>
-                    <input type="text" name="age" required
-                           placeholder="<?= is_bn() ? 'যেমন: ৪৫ বছর' : 'e.g. 45 years' ?>"
-                           class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-clinicBlue outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-heading font-semibold text-slate-700 mb-1.5">
-                        <?= is_bn() ? 'চোখের সমস্যার বিভাগ' : 'Eye Care Service' ?>
-                    </label>
-                    <select name="service" id="booking-service" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-clinicBlue outline-none">
-                        <option value=""><?= is_bn() ? 'সাধারণ চক্ষু পরীক্ষা' : 'General Eye Checkup' ?></option>
-                        <?php foreach ($services as $srv): ?>
-                            <option value="<?= e($srv['id']) ?>" <?= $prefillService === $srv['id'] ? 'selected' : '' ?>>
-                                <?= e(is_bn() ? $srv['title_bn'] : $srv['title_en']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-sm font-heading font-semibold text-slate-700 mb-1.5">
-                    <?= is_bn() ? 'সমস্যার সংক্ষিপ্ত বিবরণ *' : 'Brief Eye Symptoms *' ?>
+                <label class="choice-tile">
+                    <input type="radio" name="chamber" value="saidpur">
+                    <span class="choice-body">
+                        <strong><?= e(t('saidpurTitle')) ?> — <?= e(t('saidpurDays')) ?></strong>
+                        <span><?= e(t('saidpurAddr')) ?></span>
+                    </span>
                 </label>
-                <textarea name="problem" rows="2" required
-                          placeholder="<?= is_bn() ? 'যেমন: ঝাপসা দেখা, ছানি সমস্যা, চোখ লাল বা পানি পড়া...' : 'Describe symptoms briefly...' ?>"
-                          class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-clinicBlue outline-none"></textarea>
             </div>
+            <p id="booking-schedule-hint" class="field-hint" role="status" aria-live="polite"></p>
+        </fieldset>
 
-            <!-- Submit Buttons -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <button type="submit"
-                        class="w-full bg-clinicCoral hover:bg-clinicCoral-dark text-white font-heading font-bold text-base py-3.5 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-ticket"></i>
-                    <span><?= is_bn() ? 'সিরিয়াল বুক করুন ও টোকেন নিন' : 'Confirm Serial & Get Token' ?></span>
-                </button>
-                <button type="button" id="quick-wa-send-btn"
-                        class="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-heading font-bold text-base py-3.5 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2">
-                    <i class="fa-brands fa-whatsapp text-xl"></i>
-                    <span><?= is_bn() ? 'WhatsApp-এ পাঠান (০১৭১৮-১৯৮৪২৯)' : 'Send on WhatsApp (01718-198429)' ?></span>
-                </button>
+        <div class="form-two">
+            <div class="field">
+                <label for="booking-name"><?= is_bn() ? 'রোগীর নাম *' : 'Patient Name *' ?></label>
+                <input id="booking-name" type="text" name="name" required autocomplete="name"
+                       placeholder="<?= is_bn() ? 'যেমন: মোঃ রফিকুল ইসলাম' : 'Patient full name' ?>">
             </div>
-        </form>
-    </div>
+            <div class="field">
+                <label for="booking-phone"><?= is_bn() ? 'মোবাইল নম্বর *' : 'Mobile Number *' ?></label>
+                <input id="booking-phone" type="tel" name="phone" required inputmode="tel" autocomplete="tel"
+                       pattern="^(?:\+?88)?[0০][1১][3-9৩-৯][\d০-৯]{8}$"
+                       placeholder="01XXXXXXXXX">
+            </div>
+        </div>
+
+        <div class="form-two">
+            <div class="field">
+                <label for="booking-age"><?= is_bn() ? 'বয়স *' : 'Age *' ?></label>
+                <input id="booking-age" type="text" name="age" required
+                       placeholder="<?= is_bn() ? 'যেমন: ৫৫ বছর' : 'e.g. 55 years' ?>">
+            </div>
+            <div class="field">
+                <label for="booking-service"><?= is_bn() ? 'চোখের সমস্যা' : 'Eye Concern' ?></label>
+                <select name="service" id="booking-service">
+                    <option value=""><?= is_bn() ? 'সাধারণ চোখ পরীক্ষা' : 'General Eye Checkup' ?></option>
+                    <?php foreach ($services as $srv): ?>
+                        <option value="<?= e($srv['id']) ?>" <?= $prefillService === $srv['id'] ? 'selected' : '' ?>>
+                            <?= e(is_bn() ? $srv['title_bn'] : $srv['title_en']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="booking-problem"><?= is_bn() ? 'সমস্যার সংক্ষিপ্ত বিবরণ *' : 'Brief Symptoms *' ?></label>
+            <textarea id="booking-problem" name="problem" rows="3" required
+                      placeholder="<?= is_bn() ? 'কী সমস্যা হচ্ছে বা কবে থেকে ঝাপসা দেখছেন...' : 'Describe your eye concern briefly...' ?>"></textarea>
+        </div>
+
+        <p id="booking-js-error" class="form-alert form-alert-error" role="alert" aria-live="assertive" hidden></p>
+        <p id="booking-js-info" class="form-alert form-alert-info" role="status" aria-live="polite" hidden></p>
+
+<?php if ($isStatic): ?>
+        <button type="submit" id="static-wa-submit-btn" class="btn btn-whatsapp btn-full">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span><?= is_bn() ? 'WhatsApp-এ সিরিয়াল পাঠান' : 'Send Serial on WhatsApp' ?></span>
+        </button>
+<?php else: ?>
+        <div class="form-actions-row">
+            <button type="submit" class="btn btn-primary btn-full">
+                <?= is_bn() ? 'সিরিয়াল বুক করুন ও টোকেন নিন' : 'Confirm Serial & Get Token' ?>
+            </button>
+            <button type="button" id="quick-wa-send-btn" class="btn btn-whatsapp btn-full">
+                <?= is_bn() ? 'সরাসরি WhatsApp-এ পাঠান' : 'Send Directly on WhatsApp' ?>
+            </button>
+        </div>
+<?php endif; ?>
+    </form>
 </div>

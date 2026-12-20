@@ -38,6 +38,8 @@ if (!defined('STATIC_EXPORT')) {
 }
 
 const CLINIC_CONFIG = [
+    'site_url'          => 'https://esakulislamlsiam.github.io/the-vision-eye-clinic',
+    'is_demo'           => true, // ডেমো লাইভ হলে false করবেন (অথবা STATIC_EXPORT স্বয়ংক্রিয়ভাবে ডেমো)
     'brand_bn'          => 'দি ভিশন ডে-কেয়ার চক্ষু ক্লিনিক',
     'brand_short_bn'    => 'দি ভিশন চক্ষু ক্লিনিক',
     'brand_en'          => 'The Vision Day-Care Eye Clinic',
@@ -61,6 +63,17 @@ const CLINIC_CONFIG = [
     'saidpur_addr_en'   => 'Rangpur Road, Saidpur.',
     'serial_note_bn'    => 'সিরিয়াল নেওয়ার সময়: সকাল ১০টা হতে রাত্রি ৯টা পর্যন্ত।',
     'serial_note_en'    => 'Serial Booking Hours: 10:00 AM to 9:00 PM Daily.',
-    'admin_password'    => 'vision@2026',
-    'portrait_path'     => 'assets/images/dr-shahidul-islam-khan.jpg',
+    'portrait_path'     => '', // ছবি দিলে assets/images/... লিখুন; ফাঁকা থাকলে বাংলা অক্ষরের চোখের চার্ট দেখাবে
 ];
+
+function get_local_secrets(): array
+{
+    $localFile = BASE_PATH . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'config.local.php';
+    if (is_file($localFile)) {
+        $data = require $localFile;
+        if (is_array($data)) {
+            return $data;
+        }
+    }
+    return [];
+}

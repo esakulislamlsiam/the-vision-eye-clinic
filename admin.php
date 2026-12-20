@@ -16,20 +16,32 @@ if (isset($_GET['logout'])) {
     exit;
 }
 
+$secrets = get_local_secrets();
+$adminHash = (string) ($secrets['admin_password_hash'] ?? '');
 $loginError = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'admin_login') {
-    if (hash_equals(CLINIC_CONFIG['admin_password'], (string) ($_POST['password'] ?? ''))) {
+    if (!verify_csrf($_POST['csrf_token'] ?? null)) {
+        $loginError = is_bn() ? 'নিরাপত্তা যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' : 'Security token check failed.';
+    } elseif ($adminHash === '') {
+        $loginError = is_bn()
+            ? 'অ্যাডমিন পাসওয়ার্ড কনফিগার করা হয়নি (config/config.local.php)।'
+            : 'Admin password hash is not configured in config/config.local.php.';
+    } elseif (password_verify((string) ($_POST['password'] ?? ''), $adminHash)) {
+        session_regenerate_id(true);
         $_SESSION['tvec_admin'] = true;
         header('Location: admin.php');
         exit;
+    } else {
+        $loginError = is_bn() ? 'পাসওয়ার্ড সঠিক নয়।' : 'Incorrect password.';
     }
-    $loginError = is_bn() ? 'পাসওয়ার্ড সঠিক নয়।' : 'Incorrect password.';
 }
 
 $isLogged = !empty($_SESSION['tvec_admin']);
 if ($isLogged && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
-        die('CSRF failed');
+        http_response_code(403);
+        die('CSRF validation failed');
     }
     $action = (string) ($_POST['action'] ?? '');
     if ($action === 'update_status') {
@@ -41,68 +53,86 @@ if ($isLogged && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $appointments = $isLogged ? get_appointments() : [];
 $messages     = $isLogged ? get_messages() : [];
-$slots        = get_time_slots();
 
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="py-12 bg-slate-50">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+<section class="page-section">
+    <div class="site-container">
         <?php if (!$isLogged): ?>
-            <div class="max-w-md mx-auto bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
-                <h1 class="font-heading font-bold text-2xl text-clinicBlue text-center mb-4">
-                    <?= is_bn() ? 'ডাক্তার / অ্যাডমিন লগইন' : 'Doctor Admin Login' ?>
-                </h1>
+            <div class="admin-login-box">
+                <h1><?= is_bn() ? 'চিকিৎসক / অ্যাডমিন লগইন' : 'Doctor Admin Login' ?></h1>
                 <?php if ($loginError !== ''): ?>
-                    <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-sm mb-4"><?= e($loginError) ?></div>
+                    <p class="form-alert form-alert-error" role="alert"><?= e($loginError) ?></p>
                 <?php endif; ?>
-                <form method="POST" action="admin.php" class="space-y-4">
+                <form method="POST" action="admin.php" class="stack-form">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="action" value="admin_login">
-                    <input type="password" name="password" required placeholder="Password (vision@2026)" class="w-full px-4 py-3 rounded-xl border border-slate-300 outline-none focus:border-clinicBlue">
-                    <button type="submit" class="w-full bg-clinicBlue hover:bg-clinicBlue-dark text-white font-heading font-bold py-3 rounded-xl">Login</button>
+                    <div class="field">
+                        <label for="admin-pass"><?= is_bn() ? 'পাসওয়ার্ড' : 'Password' ?></label>
+                        <input id="admin-pass" type="password" name="password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full"><?= is_bn() ? 'লগইন করুন' : 'Login' ?></button>
                 </form>
             </div>
         <?php else: ?>
-            <div class="flex items-center justify-between mb-6">
-                <h1 class="font-heading font-bold text-2xl text-charcoal"><?= is_bn() ? 'অ্যাপয়েন্টমেন্ট ও বার্তা প্যানেল' : 'Clinic Management' ?></h1>
-                <a href="admin.php?logout=1" class="bg-white border border-slate-300 px-4 py-2 rounded-xl text-sm font-semibold">Logout</a>
+            <div class="section-head-split">
+                <h1><?= is_bn() ? 'সিরিয়াল ও বার্তা ব্যবস্থাপনা' : 'Clinic Management' ?></h1>
+                <a href="admin.php?logout=1" class="btn btn-outline"><?= is_bn() ? 'লগআউট' : 'Logout' ?></a>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 mb-8 overflow-x-auto">
-                <h2 class="font-heading font-bold text-lg text-clinicBlue mb-4">Appointments (<?= count($appointments) ?>)</h2>
-                <table class="w-full text-sm text-left">
-                    <thead class="border-b border-slate-200 text-slate-600">
-                        <tr><th class="py-2 pr-4">Serial</th><th class="py-2 pr-4">Patient</th><th class="py-2 pr-4">Chamber / Date</th><th class="py-2 pr-4">Status</th><th class="py-2">Action</th></tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <?php foreach ($appointments as $a): $st = status_meta((string) ($a['status'] ?? 'pending')); ?>
+            <div class="admin-panel">
+                <h2><?= is_bn() ? 'সিরিয়ালের তালিকা' : 'Appointments' ?> (<?= count($appointments) ?>)</h2>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
                             <tr>
-                                <td class="py-3 pr-4 font-bold text-clinicBlue"><?= e($a['serial_code']) ?></td>
-                                <td class="py-3 pr-4"><strong><?= e($a['name']) ?></strong><br><span class="text-xs text-slate-500"><?= e($a['phone']) ?> • <?= e($a['age']) ?></span></td>
-                                <td class="py-3 pr-4"><?= e(ucfirst($a['chamber'] ?? 'dinajpur')) ?> • <?= e($a['date']) ?></td>
-                                <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold border <?= e($st['cls']) ?>"><?= e($st[APP_LANG]) ?></span></td>
-                                <td class="py-3">
-                                    <form method="POST" action="admin.php" class="inline-flex gap-1">
-                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                        <input type="hidden" name="id" value="<?= e($a['id']) ?>">
-                                        <input type="hidden" name="action" value="update_status">
-                                        <button name="status" value="confirmed" class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">Confirm</button>
-                                        <button name="status" value="completed" class="px-2 py-1 rounded bg-sky-100 text-sky-800 text-xs font-bold">Done</button>
-                                    </form>
-                                </td>
+                                <th>Serial</th>
+                                <th>Patient</th>
+                                <th>Chamber / Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
                             </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($appointments as $a):
+                                $st = status_meta((string) ($a['status'] ?? 'pending'));
+                            ?>
+                                <tr>
+                                    <td><strong><?= e((string) ($a['serial_code'] ?? '')) ?></strong></td>
+                                    <td>
+                                        <strong><?= e((string) ($a['name'] ?? '')) ?></strong><br>
+                                        <span><?= e((string) ($a['phone'] ?? '')) ?> • <?= e((string) ($a['age'] ?? '')) ?></span>
+                                    </td>
+                                    <td><?= e(ucfirst((string) ($a['chamber'] ?? 'dinajpur'))) ?> • <?= e((string) ($a['date'] ?? '')) ?></td>
+                                    <td><span class="status-tag status-<?= e($st['tone']) ?>"><?= e($st[APP_LANG]) ?></span></td>
+                                    <td>
+                                        <form method="POST" action="admin.php" class="inline-actions">
+                                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                            <input type="hidden" name="id" value="<?= e((string) ($a['id'] ?? '')) ?>">
+                                            <input type="hidden" name="action" value="update_status">
+                                            <button name="status" value="confirmed" class="btn-mini btn-mini-ok">Confirm</button>
+                                            <button name="status" value="completed" class="btn-mini btn-mini-done">Done</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-6">
-                <h2 class="font-heading font-bold text-lg text-clinicBlue mb-3">Contact Messages (<?= count($messages) ?>)</h2>
-                <?php foreach ($messages as $m): ?>
-                    <div class="border-b border-slate-100 py-3 text-sm">
-                        <strong><?= e($m['name']) ?></strong> (<?= e($m['phone']) ?>) — <span class="text-slate-600"><?= e($m['message']) ?></span>
-                    </div>
-                <?php endforeach; ?>
+            <div class="admin-panel">
+                <h2><?= is_bn() ? 'রোগীদের বার্তা' : 'Contact Messages' ?> (<?= count($messages) ?>)</h2>
+                <ul class="clean-list">
+                    <?php foreach ($messages as $m): ?>
+                        <li>
+                            <strong><?= e((string) ($m['name'] ?? '')) ?></strong>
+                            (<?= e((string) ($m['phone'] ?? '')) ?>) —
+                            <span><?= e((string) ($m['message'] ?? '')) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
             </div>
         <?php endif; ?>
     </div>
