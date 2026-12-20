@@ -72,26 +72,32 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<!-- ৩. সেবা: একই মাপের ৪টা কার্ড নয় — রোগীর ভাষায় তালিকা ও কী করা হয় -->
+<!-- ৩. সেবা ও বাংলা চোখের চার্ট: একই মাপের ৪টা কার্ড নয় — রোগীর ভাষায় তালিকা -->
 <section class="services-section">
     <div class="site-container">
         <h2 class="section-heading"><?= e(t('servicesHeading')) ?></h2>
         <p class="section-intro"><?= e(t('servicesSub')) ?></p>
 
-        <ul class="patient-problem-list">
-            <?php foreach ($services as $srv):
-                $title = is_bn() ? $srv['title_bn'] : $srv['title_en'];
-                $what  = is_bn() ? $srv['what_bn'] : $srv['what_en'];
-            ?>
-                <li class="problem-row">
-                    <h3 class="problem-title"><?= e($title) ?></h3>
-                    <p class="problem-desc"><?= e($what) ?></p>
-                    <a href="<?= e(page_url('appointment', ['service' => $srv['id']])) ?>" class="problem-link">
-                        <?= is_bn() ? 'সিরিয়াল নিন →' : 'Book Serial →' ?>
-                    </a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
+        <div class="services-with-chart">
+            <div class="services-chart-col">
+                <?= render_eye_chart_svg() ?>
+            </div>
+
+            <ul class="patient-problem-list">
+                <?php foreach ($services as $srv):
+                    $title = is_bn() ? $srv['title_bn'] : $srv['title_en'];
+                    $what  = is_bn() ? $srv['what_bn'] : $srv['what_en'];
+                ?>
+                    <li class="problem-row">
+                        <h3 class="problem-title"><?= e($title) ?></h3>
+                        <p class="problem-desc"><?= e($what) ?></p>
+                        <a href="<?= e(page_url('appointment', ['service' => $srv['id']])) ?>" class="problem-link">
+                            <?= is_bn() ? 'সিরিয়াল নিন →' : 'Book Serial →' ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
     </div>
 </section>
 

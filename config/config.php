@@ -63,7 +63,7 @@ const CLINIC_CONFIG = [
     'saidpur_addr_en'   => 'Rangpur Road, Saidpur.',
     'serial_note_bn'    => 'সিরিয়াল নেওয়ার সময়: সকাল ১০টা হতে রাত্রি ৯টা পর্যন্ত।',
     'serial_note_en'    => 'Serial Booking Hours: 10:00 AM to 9:00 PM Daily.',
-    'portrait_path'     => '', // ছবি দিলে assets/images/... লিখুন; ফাঁকা থাকলে বাংলা অক্ষরের চোখের চার্ট দেখাবে
+    'portrait_path'     => 'assets/images/dr-shahidul-islam-khan.webp', // ছবি দেখাবে; ফাঁকা রাখলে বাংলা চোখের চার্ট SVG দেখাবে
 ];
 
 function get_local_secrets(): array

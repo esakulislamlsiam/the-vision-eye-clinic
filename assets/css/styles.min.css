@@ -606,12 +606,28 @@ h1, h2, h3, h4 {
   border-top: 2px solid var(--navy);
 }
 
+.services-with-chart {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 36px 44px;
+  align-items: start;
+}
+
+.services-chart-col {
+  display: flex;
+  justify-content: center;
+}
+
+.services-chart-col .snellen-svg {
+  max-width: 310px;
+}
+
 .problem-row {
   display: grid;
-  grid-template-columns: 1.1fr 1.6fr auto;
+  grid-template-columns: 0.95fr 1.45fr auto;
   align-items: center;
-  gap: 12px 30px;
-  padding: 24px 4px;
+  gap: 12px 24px;
+  padding: 22px 4px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -1206,6 +1222,7 @@ h1, h2, h3, h4 {
 @media (max-width: 960px) {
   .hero-grid,
   .chambers-split,
+  .services-with-chart,
   .bio-grid,
   .about-grid,
   .contact-bottom-grid,
@@ -1246,9 +1263,10 @@ h1, h2, h3, h4 {
     gap: 16px;
   }
 
-  /* মোবাইলে প্রথম স্ক্রিনেই চার্ট/ছবি, নাম ও দুটি বাটন দেখানোর জন্য সংক্ষিপ্ত অনুপাত */
-  .snellen-svg {
-    max-width: 210px;
+  /* মোবাইলে প্রথম স্ক্রিনেই ছবি/চার্ট, নাম ও দুটি বাটন দেখানোর জন্য সংক্ষিপ্ত অনুপাত */
+  .snellen-svg,
+  .portrait-frame {
+    max-width: 196px;
   }
 
   .eye-chart-stack {

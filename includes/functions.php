@@ -59,21 +59,8 @@ function lang_switch_url(string $targetLang): string
     return $currentFile . '?' . http_build_query($query);
 }
 
-/**
- * Renders either configured doctor photo OR crisp SVG eye acuity chart when portrait_path is empty.
- */
-function render_portrait_or_chart(): string
+function render_eye_chart_svg(): string
 {
-    $path = trim((string) (CLINIC_CONFIG['portrait_path'] ?? ''));
-    if ($path !== '') {
-        $fullPath = BASE_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($path, '/'));
-        if (is_file($fullPath)) {
-            $alt = e(t('doctorName'));
-            $src = e(asset_url($path));
-            return '<div class="portrait-frame"><img src="' . $src . '" alt="' . $alt . '" width="520" height="620" fetchpriority="high" decoding="async"></div>';
-        }
-    }
-
     if (is_bn()) {
         return <<<'SVG'
 <svg class="snellen-svg" viewBox="0 0 380 420" role="img" aria-label="বাংলা অক্ষরের দৃষ্টি পরীক্ষার চার্ট">
@@ -109,6 +96,24 @@ SVG;
   <text x="190" y="398" text-anchor="middle" font-family="'Inter', sans-serif" font-size="14" font-weight="600" fill="#475569">Distance &amp; Near Sight Check</text>
 </svg>
 SVG;
+}
+
+/**
+ * Renders either configured doctor photo OR crisp SVG eye acuity chart when portrait_path is empty.
+ */
+function render_portrait_or_chart(): string
+{
+    $path = trim((string) (CLINIC_CONFIG['portrait_path'] ?? ''));
+    if ($path !== '') {
+        $fullPath = BASE_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($path, '/'));
+        if (is_file($fullPath)) {
+            $alt = e(t('doctorName'));
+            $src = e(asset_url($path));
+            return '<div class="portrait-frame"><img src="' . $src . '" alt="' . $alt . '" width="520" height="650" fetchpriority="high" decoding="async"></div>';
+        }
+    }
+
+    return render_eye_chart_svg();
 }
 
 /**
