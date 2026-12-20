@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body.lang-bn { font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif; }
+body.lang-bn h1, body.lang-bn h2, body.lang-bn h3, body.lang-bn h4, body.lang-bn .font-heading { font-family: 'Anek Bangla', 'Hind Siliguri', system-ui, sans-serif; }
+body.lang-en { font-family: 'Inter', system-ui, sans-serif; }
+body.lang-en h1, body.lang-en h2, body.lang-en h3, body.lang-en h4, body.lang-en .font-heading { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
+
+.nav-link { position: relative; transition: color 0.2s ease; }
+.nav-link.active { color: #0C4A6E; font-weight: 700; }
+.nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background-color: #0F766E;
+    border-radius: 999px;
+}
+
+.clinic-hero-surface {
+    background-color: #F8FAFC;
+}
+
+@media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; padding: 0 !important; }
+    .print-only-card { box-shadow: none !important; border: 2px solid #0C4A6E !important; }
+}

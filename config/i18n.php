@@ -1,0 +1,111 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Bilingual Dictionary (Bengali & English) - The Vision Day-Care Eye Clinic
+ */
+
+function get_translations(): array
+{
+    return [
+        'bn' => [
+            'brandName'          => 'দি ভিশন ডে-কেয়ার চক্ষু ক্লিনিক',
+            'brandShort'         => 'দি ভিশন চক্ষু ক্লিনিক',
+            'doctorName'         => 'ডাঃ শহীদুল ইসলাম খান',
+            'doctorDegrees'      => 'এমবিবিএস, ডিও, আই ও এল, ফ্যাকো সার্জারী ফেলো (অরবিন্দ, মাদ্রাজ)',
+            'doctorDesignation'  => 'প্রধান সার্জন ও চিফ কনসালটেন্ট (অব:), গাউসুল আযম বিএনএসবি চক্ষু হাসপাতাল, দিনাজপুর',
+            'doctorSpecialty'    => 'চক্ষু বিশেষজ্ঞ ও ফ্যাকো সার্জন',
+            'trainingCountries'  => 'লন্ডন, অস্ট্রেলিয়া, কানাডা, চীন, সিঙ্গাপুর, হংকং, ইন্দোনেশিয়া, নেপাল ও ভারত',
+            'navHome'            => 'হোম',
+            'navAbout'           => 'ডাক্তার পরিচিতি',
+            'navServices'        => 'চক্ষু চিকিৎসাসমূহ',
+            'navAppointment'     => 'অনলাইন সিরিয়াল',
+            'navTrack'           => 'সিরিয়াল যাচাই',
+            'navContact'         => 'চেম্বার ও যোগাযোগ',
+            'navCta'             => 'সিরিয়াল নিন',
+            'heroTitle'          => 'চোখের আধুনিক ও বিশ্বস্ত <span class="text-clinicBlue">চক্ষু চিকিৎসা ও ফ্যাকো সার্জারী</span>',
+            'heroSubtitle'       => 'প্রধান সার্জন ও চিফ কনসালটেন্ট (অব:), গাউসুল আযম বিএনএসবি চক্ষু হাসপাতাল, দিনাজপুর। অরবিন্দ (মাদ্রাজ) থেকে ফ্যাকো সার্জারীতে ফেলোশিপ ও ৯টি দেশে উচ্চতর প্রশিক্ষণপ্রাপ্ত।',
+            'heroCtaPrimary'     => 'অনলাইনে সিরিয়াল নিন',
+            'heroCtaCall'        => 'কল করুন: ০১৭১৮-১৯৮৪২৯',
+            'heroCtaTrack'       => 'সিরিয়াল স্ট্যাটাস দেখুন',
+            'dinajpurTitle'      => 'দিনাজপুর চেম্বার (দি ভিশন ডে-কেয়ার চক্ষু ক্লিনিক)',
+            'dinajpurAddr'       => 'নিমনগর (ফুলবাড়ী বাসস্ট্যান্ড), দিনাজপুর।',
+            'dinajpurDays'       => 'শনিবার হতে বৃহস্পতিবার',
+            'dinajpurMorning'    => 'সকাল ১০.০০ টা হতে বিকাল ৩.০০ টা',
+            'dinajpurEvening'    => 'বিকাল ৫.০০ টা হতে রাত ৯.০০ টা',
+            'saidpurTitle'       => 'সৈয়দপুর চেম্বার',
+            'saidpurAddr'        => 'রংপুর রোড, সৈয়দপুর।',
+            'saidpurDays'        => 'প্রতি শুক্রবার',
+            'saidpurHours'       => 'সকাল ৯.০০ টা হতে বিকাল ৪.০০ টা',
+            'serialNote'         => 'বিঃদ্রঃ সিরিয়াল নেওয়ার সময়: সকাল ১০টা হতে রাত্রি ৯টা পর্যন্ত।',
+            'servicesTag'        => 'চক্ষু সেবাসমূহ',
+            'servicesHeading'    => 'আধুনিক <span class="text-clinicBlue">চক্ষু পরীক্ষা ও সার্জারী</span> বিভাগ',
+            'servicesSub'        => 'রোগীর চোখের সঠিক অবস্থা পরীক্ষা করে বিজ্ঞানসম্মত চিকিৎসা ও সেলাইবিহীন ছানি অপারেশন সেবা',
+            'aboutTag'           => 'চিকিৎসক পরিচিতি',
+            'aboutBioTitle'      => 'অভিজ্ঞতা ও আন্তর্জাতিক প্রশিক্ষণ',
+            'aboutBioP1'         => 'ডাঃ শহীদুল ইসলাম খান দিনাজপুরের ঐতিহ্যবাহী গাউসুল আযম বিএনএসবি চক্ষু হাসপাতালের সাবেক প্রধান সার্জন ও চিফ কনসালটেন্ট। দীর্ঘ কর্মজীবনে তিনি অসংখ্য জটিল চক্ষু রোগীর সফল চিকিৎসা ও ফ্যাকো সার্জারী পরিচালনা করেছেন।',
+            'aboutBioP2'         => 'তিনি ভারতের বিশ্বখ্যাত অরবিন্দ আই হাসপাতাল (মাদ্রাজ) থেকে ফ্যাকো সার্জারী ফেলোশিপ সম্পন্ন করেন এবং লন্ডন, অস্ট্রেলিয়া, কানাডা, চীন, সিঙ্গাপুর, হংকং, ইন্দোনেশিয়া, নেপাল ও ভারতে চক্ষু চিকিৎসায় উচ্চতর প্রশিক্ষণ গ্রহণ করেছেন।',
+            'appHeading'         => 'অনলাইন সিরিয়াল ও অ্যাপয়েন্টমেন্ট',
+            'appSub'             => 'আপনার চেম্বার (দিনাজপুর বা সৈয়দপুর) ও সময় নির্বাচন করে আগেই সিরিয়াল বুক করুন',
+            'contactTag'         => 'চেম্বার লোকেশন',
+            'footerCopy'         => '© ২০২৬ দি ভিশন ডে-কেয়ার চক্ষু ক্লিনিক | সর্বস্বত্ব সংরক্ষিত।',
+            'footerSub'          => 'ডাঃ শহীদুল ইসলাম খান • চক্ষু বিশেষজ্ঞ ও ফ্যাকো সার্জন',
+            'stickyCall'         => 'কল করুন',
+            'stickySerial'       => 'সিরিয়াল',
+            'stickyWa'           => 'WhatsApp',
+        ],
+        'en' => [
+            'brandName'          => 'The Vision Day-Care Eye Clinic',
+            'brandShort'         => 'The Vision Eye Clinic',
+            'doctorName'         => 'Dr. Shahidul Islam Khan',
+            'doctorDegrees'      => 'MBBS, DO, IOL, Phaco Surgery Fellow (Aravind, Madras)',
+            'doctorDesignation'  => 'Former Chief Surgeon & Chief Consultant (Retd.), Gausul Azam BNSB Eye Hospital, Dinajpur',
+            'doctorSpecialty'    => 'Eye Specialist & Phaco Surgeon',
+            'trainingCountries'  => 'London, Australia, Canada, China, Singapore, Hong Kong, Indonesia, Nepal & India',
+            'navHome'            => 'Home',
+            'navAbout'           => 'About Doctor',
+            'navServices'        => 'Eye Services',
+            'navAppointment'     => 'Appointment',
+            'navTrack'           => 'Track Serial',
+            'navContact'         => 'Chambers',
+            'navCta'             => 'Book Serial',
+            'heroTitle'          => 'Advanced & Trusted <span class="text-clinicBlue">Eye Care & Phaco Surgery</span>',
+            'heroSubtitle'       => 'Former Chief Surgeon & Chief Consultant (Retd.), Gausul Azam BNSB Eye Hospital, Dinajpur. Phaco Surgery Fellow from Aravind Eye Hospital (Madras) with advanced training across 9 countries.',
+            'heroCtaPrimary'     => 'Book Serial Online',
+            'heroCtaCall'        => 'Call: 01718-198429',
+            'heroCtaTrack'       => 'Track Serial',
+            'dinajpurTitle'      => 'Dinajpur Chamber (The Vision Day-Care Eye Clinic)',
+            'dinajpurAddr'       => 'Nimnagar (Phulbari Bus Stand), Dinajpur.',
+            'dinajpurDays'       => 'Saturday to Thursday',
+            'dinajpurMorning'    => '10:00 AM – 3:00 PM',
+            'dinajpurEvening'    => '5:00 PM – 9:00 PM',
+            'saidpurTitle'       => 'Saidpur Chamber',
+            'saidpurAddr'        => 'Rangpur Road, Saidpur.',
+            'saidpurDays'        => 'Every Friday',
+            'saidpurHours'       => '9:00 AM – 4:00 PM',
+            'serialNote'         => 'Note: Serial booking hours from 10:00 AM to 9:00 PM daily.',
+            'servicesTag'        => 'Ophthalmology Care',
+            'servicesHeading'    => 'Specialized <span class="text-clinicBlue">Eye Treatment & Phaco</span> Services',
+            'servicesSub'        => 'Thorough eye examination, vision diagnostics, and modern sutureless phaco cataract surgery',
+            'aboutTag'           => 'Doctor Profile',
+            'aboutBioTitle'      => 'Clinical Leadership & Global Training',
+            'aboutBioP1'         => 'Dr. Shahidul Islam Khan served as the Chief Surgeon & Chief Consultant at Gausul Azam BNSB Eye Hospital, Dinajpur, performing thousands of sight-restoring procedures and cataract surgeries.',
+            'aboutBioP2'         => 'He completed his Phaco Surgery Fellowship at Aravind Eye Hospital (Madras, India) and received specialized clinical training across London, Australia, Canada, China, Singapore, Hong Kong, Indonesia, Nepal, and India.',
+            'appHeading'         => 'Online Serial & Appointment',
+            'appSub'             => 'Select Dinajpur or Saidpur chamber and reserve your visiting slot online',
+            'contactTag'         => 'Chamber Locations',
+            'footerCopy'         => '© 2026 The Vision Day-Care Eye Clinic | All rights reserved.',
+            'footerSub'          => 'Dr. Shahidul Islam Khan • Eye Specialist & Phaco Surgeon',
+            'stickyCall'         => 'Call Now',
+            'stickySerial'       => 'Book Serial',
+            'stickyWa'           => 'WhatsApp',
+        ],
+    ];
+}
+
+function t(string $key, ?string $lang = null): string
+{
+    $dict = get_translations();
+    $l = $lang ?? APP_LANG;
+    return $dict[$l][$key] ?? ($dict['bn'][$key] ?? $key);
+}
