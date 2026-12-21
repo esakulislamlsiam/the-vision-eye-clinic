@@ -6,8 +6,11 @@ require_once __DIR__ . '/config/i18n.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/storage.php';
 
-$activePage = 'contact';
-$pageTitle  = t('navContact') . ' | ' . t('brandName');
+$activePage      = 'contact';
+$pageTitle       = t('navContact') . ' | ' . t('brandName');
+$pageDescription = is_bn()
+    ? 'দিনাজপুর চেম্বার (নিমনগর, ফুলবাড়ী বাসস্ট্যান্ড) ও সৈয়দপুর চেম্বারের (রংপুর রোড) ঠিকানা, ম্যাপ ও সিরিয়াল নম্বর ০১৭১৮-১৯৮৪২৯।'
+    : 'Clinic locations, visiting hours, map directions, and serial phone (01718-198429) for Dinajpur and Saidpur chambers.';
 
 $sentSuccess = false;
 $errorMsg    = '';

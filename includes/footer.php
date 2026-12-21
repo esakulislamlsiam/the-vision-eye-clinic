@@ -24,6 +24,7 @@ $isStatic = STATIC_EXPORT;
                         <li><a href="<?= e(page_url('track')) ?>"><?= e(t('navTrack')) ?></a></li>
 <?php endif; ?>
                         <li><a href="<?= e(page_url('contact')) ?>"><?= e(t('navContact')) ?></a></li>
+                        <li><a href="<?= e(($activePage === 'home' ? '' : page_url('home')) . '#faq') ?>"><?= e(t('navFaq')) ?></a></li>
                     </ul>
                 </div>
 
@@ -34,6 +35,11 @@ $isStatic = STATIC_EXPORT;
                     <p class="footer-phone">
                         <a href="tel:<?= e(CLINIC_CONFIG['phone_primary']) ?>">
                             <?= e(is_bn() ? CLINIC_CONFIG['phone_primary_bn'] : CLINIC_CONFIG['phone_primary_fmt']) ?>
+                        </a>
+                    </p>
+                    <p class="footer-wa">
+                        <a href="https://wa.me/<?= e(CLINIC_CONFIG['whatsapp_intl']) ?>" target="_blank" rel="noopener noreferrer">
+                            <?= is_bn() ? 'WhatsApp-এ যোগাযোগ করুন: ০১৭১৮-১৯৮৪২৯' : 'WhatsApp: 01718-198429' ?>
                         </a>
                     </p>
                 </div>

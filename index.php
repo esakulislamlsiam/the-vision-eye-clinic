@@ -6,11 +6,14 @@ require_once __DIR__ . '/config/i18n.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/services_data.php';
 
-$activePage    = 'home';
-$pageTitle     = t('doctorName') . ' | ' . t('brandName');
-$services      = get_services_catalog();
-$faqs          = get_faqs();
-$chamberStatus = get_chamber_status();
+$activePage      = 'home';
+$pageTitle       = t('doctorName') . ' | ' . t('brandName');
+$pageDescription = is_bn()
+    ? 'ডাঃ শহীদুল ইসলাম খান (এমবিবিএস, ডিও, আই ও এল, ফ্যাকো সার্জারী ফেলো) — চক্ষু ও ফ্যাকো সার্জারী। দিনাজপুর (শনি–বৃহঃ) ও সৈয়দপুর (শুক্রবার)। সিরিয়াল: ০১৭১৮-১৯৮৪২৯।'
+    : 'Dr. Shahidul Islam Khan (MBBS, DO, IOL, Phaco Surgery Fellow) — Eye Specialist & Phaco Surgeon in Dinajpur (Sat–Thu) and Saidpur (Friday). Call 01718-198429.';
+$services        = get_services_catalog();
+$faqs            = get_faqs();
+$chamberStatus   = get_chamber_status();
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -127,12 +130,12 @@ require __DIR__ . '/includes/header.php';
 </section>
 
 <!-- ৬. সাধারণ প্রশ্ন ও উত্তর -->
-<section class="faq-section">
+<section id="faq" class="faq-section">
     <div class="site-container narrow-container">
-        <h2 class="section-heading"><?= is_bn() ? 'সাধারণ প্রশ্ন ও উত্তর' : 'Common Questions' ?></h2>
+        <h2 class="section-heading"><?= e(t('faqHeading')) ?></h2>
         <div class="faq-accordion">
-            <?php foreach ($faqs as $idx => $faq): ?>
-                <details class="faq-row" <?= $idx === 0 ? 'open' : '' ?>>
+            <?php foreach ($faqs as $faq): ?>
+                <details class="faq-row">
                     <summary><?= e(is_bn() ? $faq['q_bn'] : $faq['q_en']) ?></summary>
                     <p><?= e(is_bn() ? $faq['a_bn'] : $faq['a_en']) ?></p>
                 </details>

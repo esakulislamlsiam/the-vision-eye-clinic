@@ -6,25 +6,118 @@ $pageTitle     = $pageTitle ?? (t('doctorName') . ' | ' . t('brandName'));
 $pageDesc      = $pageDescription ?? (t('doctorName') . ' (' . t('doctorDegrees') . ') — ' . t('doctorSpecialty') . '। ' . t('dinajpurAddr') . ' | ' . t('saidpurAddr'));
 $chamberStatus = get_chamber_status();
 $isStatic      = STATIC_EXPORT;
-$isDemo        = $isStatic || !empty(CLINIC_CONFIG['is_demo']);
+$isDemo        = !empty(CLINIC_CONFIG['is_demo']);
+$noindexPage   = !empty($noindexPage) || $isDemo;
 $ogImageUrl    = absolute_site_url('assets/images/og.jpg');
-$pageRel       = ($activePage === 'home' ? 'index' : $activePage) . ($isStatic ? '.html' : '.php');
-$ogPageUrl     = absolute_site_url(is_bn() ? $pageRel : ('en/' . $pageRel));
+$ogPageUrl     = canonical_page_url($activePage, APP_LANG);
+$bnPageUrl     = canonical_page_url($activePage, 'bn');
+$enPageUrl     = canonical_page_url($activePage, 'en');
+$faqAnchorUrl  = ($activePage === 'home' ? '' : page_url('home')) . '#faq';
 
 $fontHref = is_bn()
     ? 'https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap'
     : 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap';
+
+$physicianSchema = [
+    '@context'         => 'https://schema.org',
+    '@type'            => 'Physician',
+    '@id'              => absolute_site_url('#doctor'),
+    'name'             => 'Dr. Shahidul Islam Khan',
+    'alternateName'    => [
+        'ডাঃ শহীদুল ইসলাম খান',
+        'Dr. Md. Shahidul Islam Khan',
+        'The Vision Day-Care Eye Clinic',
+        'দি ভিশন ডে-কেয়ার চক্ষু ক্লিনিক',
+    ],
+    'description'      => 'Eye Specialist and Phaco Surgeon in Dinajpur and Saidpur. MBBS, DO, IOL, Phaco Surgery Fellow (Aravind, Madras). Former Chief Surgeon & Chief Consultant (Retd.), Gausul Azam BNSB Eye Hospital, Dinajpur. Provides cataract phaco surgery, vision and refraction testing, glaucoma and diabetic eye care.',
+    'url'              => absolute_site_url(),
+    'image'            => $ogImageUrl,
+    'telephone'        => '+88' . CLINIC_CONFIG['phone_primary'],
+    'medicalSpecialty' => 'Ophthalmology',
+    'worksFor'         => [
+        '@type'   => 'MedicalClinic',
+        'name'    => 'The Vision Day-Care Eye Clinic',
+        'url'     => absolute_site_url(),
+        'telephone' => '+88' . CLINIC_CONFIG['phone_primary'],
+        'address' => [
+            '@type'           => 'PostalAddress',
+            'streetAddress'   => 'Nimnagar (Phulbari Bus Stand)',
+            'addressLocality' => 'Dinajpur',
+            'addressCountry'  => 'BD',
+        ],
+    ],
+    'address'          => [
+        '@type'           => 'PostalAddress',
+        'streetAddress'   => 'Nimnagar (Phulbari Bus Stand)',
+        'addressLocality' => 'Dinajpur',
+        'addressCountry'  => 'BD',
+    ],
+    'openingHoursSpecification' => [
+        [
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+            'opens'     => '10:00',
+            'closes'    => '15:00',
+        ],
+        [
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+            'opens'     => '17:00',
+            'closes'    => '21:00',
+        ],
+    ],
+    'location'         => [
+        [
+            '@type'     => 'Place',
+            'name'      => 'Dinajpur Chamber - The Vision Day-Care Eye Clinic',
+            'telephone' => '+88' . CLINIC_CONFIG['phone_primary'],
+            'address'   => 'Nimnagar (Phulbari Bus Stand), Dinajpur',
+            'openingHoursSpecification' => [
+                [
+                    '@type'     => 'OpeningHoursSpecification',
+                    'dayOfWeek' => ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+                    'opens'     => '10:00',
+                    'closes'    => '15:00',
+                ],
+                [
+                    '@type'     => 'OpeningHoursSpecification',
+                    'dayOfWeek' => ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+                    'opens'     => '17:00',
+                    'closes'    => '21:00',
+                ],
+            ],
+        ],
+        [
+            '@type'     => 'Place',
+            'name'      => 'Saidpur Chamber - Dr. Shahidul Islam Khan',
+            'telephone' => '+88' . CLINIC_CONFIG['phone_primary'],
+            'address'   => 'Rangpur Road, Saidpur',
+            'openingHoursSpecification' => [
+                '@type'     => 'OpeningHoursSpecification',
+                'dayOfWeek' => 'Friday',
+                'opens'     => '09:00',
+                'closes'    => '16:00',
+            ],
+        ],
+    ],
+];
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(APP_LANG) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php if ($isDemo): ?>
-    <meta name="robots" content="noindex, nofollow"> <!-- লাইভ করার সময় এই লাইন মুছবেন -->
+<?php if ($noindexPage): ?>
+    <meta name="robots" content="noindex, nofollow">
+<?php else: ?>
+    <meta name="robots" content="index, follow">
 <?php endif; ?>
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDesc) ?>">
+    <link rel="canonical" href="<?= e($ogPageUrl) ?>">
+    <link rel="alternate" hreflang="bn" href="<?= e($bnPageUrl) ?>">
+    <link rel="alternate" hreflang="en" href="<?= e($enPageUrl) ?>">
+    <link rel="alternate" hreflang="x-default" href="<?= e($bnPageUrl) ?>">
     <meta name="theme-color" content="#0A253B">
     <link rel="icon" type="image/svg+xml" href="<?= e(asset_url('assets/images/vision-logo.svg')) ?>">
 
@@ -49,26 +142,27 @@ $fontHref = is_bn()
 
     <link rel="stylesheet" href="<?= e(versioned_asset_url('assets/css/styles.min.css')) ?>">
 
-    <script type="application/ld+json"><?= json_encode([
-        '@context' => 'https://schema.org',
-        '@type'    => 'MedicalClinic',
-        'name'     => t('brandName'),
-        'url'      => absolute_site_url(),
-        'image'    => $ogImageUrl,
-        'telephone'=> '+88' . CLINIC_CONFIG['phone_primary'],
-        'medicalSpecialty' => 'Ophthalmology',
-        'address'  => [
-            '@type'           => 'PostalAddress',
-            'streetAddress'   => 'Nimnagar (Phulbari Bus Stand)',
-            'addressLocality' => 'Dinajpur',
-            'addressCountry'  => 'BD',
-        ],
-        'founder'  => [
-            '@type'    => 'Physician',
-            'name'     => t('doctorName'),
-            'jobTitle' => t('doctorSpecialty'),
-        ],
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+    <script type="application/ld+json"><?= json_encode($physicianSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<?php if ($activePage === 'home' && function_exists('get_faqs')):
+    $faqSchemaEntities = [];
+    foreach (get_faqs() as $fq) {
+        $faqSchemaEntities[] = [
+            '@type'          => 'Question',
+            'name'           => is_bn() ? $fq['q_bn'] : $fq['q_en'],
+            'acceptedAnswer' => [
+                '@type' => 'Answer',
+                'text'  => is_bn() ? $fq['a_bn'] : $fq['a_en'],
+            ],
+        ];
+    }
+    $faqSchema = [
+        '@context'   => 'https://schema.org',
+        '@type'      => 'FAQPage',
+        'mainEntity' => $faqSchemaEntities,
+    ];
+?>
+    <script type="application/ld+json"><?= json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<?php endif; ?>
 </head>
 <body class="lang-<?= e(APP_LANG) ?>"
       data-static-mode="<?= $isStatic ? '1' : '0' ?>"
@@ -111,6 +205,7 @@ $fontHref = is_bn()
                 <a href="<?= e(page_url('track')) ?>" class="nav-link <?= $activePage === 'track' ? 'is-active' : '' ?>"><?= e(t('navTrack')) ?></a>
 <?php endif; ?>
                 <a href="<?= e(page_url('contact')) ?>" class="nav-link <?= $activePage === 'contact' ? 'is-active' : '' ?>"><?= e(t('navContact')) ?></a>
+                <a href="<?= e($faqAnchorUrl) ?>" class="nav-link"><?= e(t('navFaq')) ?></a>
             </nav>
 
             <div class="header-actions">
@@ -140,6 +235,7 @@ $fontHref = is_bn()
             <a href="admin.php"><?= is_bn() ? 'ডাক্তার প্যানেল' : 'Doctor Admin' ?></a>
 <?php endif; ?>
             <a href="<?= e(page_url('contact')) ?>" class="<?= $activePage === 'contact' ? 'is-active' : '' ?>"><?= e(t('navContact')) ?></a>
+            <a href="<?= e($faqAnchorUrl) ?>"><?= e(t('navFaq')) ?></a>
         </nav>
     </header>
 

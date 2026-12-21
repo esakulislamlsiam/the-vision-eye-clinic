@@ -6,8 +6,9 @@ require_once __DIR__ . '/config/i18n.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/services_data.php';
 
-$activePage = 'track';
-$pageTitle  = t('navTrack') . ' | ' . t('brandName');
+$activePage  = 'track';
+$noindexPage = true;
+$pageTitle   = t('navTrack') . ' | ' . t('brandName');
 $query      = trim((string) ($_GET['q'] ?? ''));
 $results    = (!STATIC_EXPORT && $query !== '') ? find_appointments_by_query($query) : [];
 $slots      = get_time_slots();

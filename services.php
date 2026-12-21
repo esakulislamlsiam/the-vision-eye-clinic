@@ -6,8 +6,11 @@ require_once __DIR__ . '/config/i18n.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/services_data.php';
 
-$activePage = 'services';
-$pageTitle  = t('navServices') . ' | ' . t('brandName');
+$activePage      = 'services';
+$pageTitle       = t('navServices') . ' | ' . t('brandName');
+$pageDescription = is_bn()
+    ? 'ছানি ফ্যাকো অপারেশন, চশমার পাওয়ার ও দৃষ্টি পরীক্ষা, গ্লুকোমা (চোখের প্রেসার), ডায়াবেটিক রেটিনোপ্যাথি ও চোখের অ্যালার্জির চিকিৎসা — দি ভিশন ডে-কেয়ার চক্ষু ক্লিনিক।'
+    : 'Eye care services by Dr. Shahidul Islam Khan: sutureless cataract phaco surgery, computerized vision testing, glaucoma & diabetic eye evaluation.';
 $services   = get_services_catalog();
 
 require __DIR__ . '/includes/header.php';

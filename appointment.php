@@ -6,8 +6,11 @@ require_once __DIR__ . '/config/i18n.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/services_data.php';
 
-$activePage = 'appointment';
-$pageTitle  = t('navAppointment') . ' | ' . t('brandName');
+$activePage      = 'appointment';
+$pageTitle       = t('navAppointment') . ' | ' . t('brandName');
+$pageDescription = is_bn()
+    ? 'ডাঃ শহীদুল ইসলাম খানের দিনাজপুর (শনি–বৃহঃ) ও সৈয়দপুর (শুক্রবার) চেম্বারে অনলাইন বা WhatsApp-এ সিরিয়াল বুকিং করুন। সিরিয়াল হেল্পলাইন: ০১৭১৮-১৯৮৪২৯।'
+    : 'Book an eye consultation serial with Dr. Shahidul Islam Khan in Dinajpur (Sat–Thu) or Saidpur (Friday) via phone 01718-198429 or WhatsApp.';
 
 $bookedRecord = null;
 $errors       = [];

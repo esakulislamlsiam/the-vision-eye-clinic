@@ -41,6 +41,19 @@ function absolute_site_url(string $relPath = ''): string
     return $clean === '' ? ($base . '/') : ($base . '/' . $clean);
 }
 
+function canonical_page_url(string $activePage, string $lang): string
+{
+    $isHome = ($activePage === 'home');
+    if (STATIC_EXPORT) {
+        if ($lang === 'en') {
+            return absolute_site_url($isHome ? 'en/' : ('en/' . $activePage . '.html'));
+        }
+        return absolute_site_url($isHome ? '' : ($activePage . '.html'));
+    }
+    $rel = ($isHome ? 'index.php' : ($activePage . '.php')) . ($lang === 'en' ? '?lang=en' : '');
+    return absolute_site_url($rel);
+}
+
 function versioned_asset_url(string $relPath): string
 {
     $url = asset_url($relPath);
@@ -107,9 +120,9 @@ function render_portrait_or_chart(): string
     if ($path !== '') {
         $fullPath = BASE_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($path, '/'));
         if (is_file($fullPath)) {
-            $alt = e(t('doctorName'));
+            $alt = e(t('doctorName')) . ' — ' . e(is_bn() ? 'অপারেশন থিয়েটারে ফ্যাকো ও চক্ষু সার্জারী' : 'Ophthalmic and phaco surgery in theatre');
             $src = e(asset_url($path));
-            return '<div class="portrait-frame"><img src="' . $src . '" alt="' . $alt . '" width="520" height="650" fetchpriority="high" decoding="async"></div>';
+            return '<div class="portrait-frame"><img src="' . $src . '" alt="' . $alt . '" width="708" height="885" fetchpriority="high" decoding="async"></div>';
         }
     }
 

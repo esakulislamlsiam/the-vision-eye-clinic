@@ -5,8 +5,11 @@ require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/i18n.php';
 require_once __DIR__ . '/includes/functions.php';
 
-$activePage = 'about';
-$pageTitle  = t('navAbout') . ' | ' . t('doctorName');
+$activePage      = 'about';
+$pageTitle       = t('navAbout') . ' | ' . t('doctorName');
+$pageDescription = is_bn()
+    ? 'ডাঃ শহীদুল ইসলাম খান — এমবিবিএস, ডিও, আই ও এল, ফ্যাকো সার্জারী ফেলো (অরবিন্দ, মাদ্রাজ), গাউসুল আযম বিএনএসবি চক্ষু হাসপাতাল দিনাজপুরের সাবেক চিফ কনসালটেন্ট (অব:)।'
+    : 'Profile, degrees, Aravind Phaco Surgery Fellowship, and international clinical training of Dr. Shahidul Islam Khan.';
 
 require __DIR__ . '/includes/header.php';
 ?>

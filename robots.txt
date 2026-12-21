@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /storage/
+Disallow: /config/
+
+Sitemap: https://esakulislamlsiam.github.io/the-vision-eye-clinic/sitemap.xml

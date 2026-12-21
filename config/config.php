@@ -39,7 +39,7 @@ if (!defined('STATIC_EXPORT')) {
 
 const CLINIC_CONFIG = [
     'site_url'          => 'https://esakulislamlsiam.github.io/the-vision-eye-clinic',
-    'is_demo'           => true, // ডেমো লাইভ হলে false করবেন (অথবা STATIC_EXPORT স্বয়ংক্রিয়ভাবে ডেমো)
+    'is_demo'           => false, // ডেমো হিসেবে সার্চ থেকে লুকাতে চাইলে true করুন (noindex চালু হবে)
     'brand_bn'          => 'দি ভিশন ডে-কেয়ার চক্ষু ক্লিনিক',
     'brand_short_bn'    => 'দি ভিশন চক্ষু ক্লিনিক',
     'brand_en'          => 'The Vision Day-Care Eye Clinic',

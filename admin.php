@@ -7,8 +7,9 @@ require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/storage.php';
 require_once __DIR__ . '/includes/services_data.php';
 
-$activePage = 'admin';
-$pageTitle  = 'Doctor Admin | ' . t('brandName');
+$activePage  = 'admin';
+$noindexPage = true;
+$pageTitle   = 'Doctor Admin | ' . t('brandName');
 
 if (isset($_GET['logout'])) {
     unset($_SESSION['tvec_admin']);
