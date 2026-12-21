@@ -475,7 +475,32 @@ h1, h2, h3, h4 {
   height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  object-position: top;
+}
+
+.ot-media-frame {
+  margin: 0;
+  width: 100%;
+  max-width: 360px;
+  border: 2px solid var(--navy);
+  background: var(--white);
+}
+
+.ot-media-frame img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
   object-position: center;
+}
+
+.ot-media-caption {
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink-strong);
+  background-color: var(--sky-soft);
+  border-top: 1px solid var(--rule);
 }
 
 /* ==========================================================================
@@ -673,13 +698,19 @@ h1, h2, h3, h4 {
   align-items: start;
 }
 
+.bio-media-col {
+  display: flex;
+  justify-content: center;
+}
+
 .bio-p {
   margin: 0 0 16px;
 }
 
 .training-summary {
   background-color: var(--teal-soft);
-  padding: 28px;
+  padding: 24px 28px;
+  margin-top: 24px;
   border-left: 5px solid var(--teal);
 }
 
@@ -955,6 +986,13 @@ h1, h2, h3, h4 {
   grid-template-columns: 0.8fr 1.2fr;
   gap: 40px;
   align-items: start;
+}
+
+.about-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-items: flex-start;
 }
 
 .about-content h2 {

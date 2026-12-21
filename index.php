@@ -104,20 +104,25 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<!-- ৪. চিকিৎসক পরিচিতি ও প্রশিক্ষণ (একবারই সংক্ষিপ্ত ও স্পষ্টভাবে) -->
+<!-- ৪. চিকিৎসক পরিচিতি, প্রশিক্ষণ ও অপারেশন থিয়েটার মিডিয়া -->
 <section class="bio-section">
     <div class="site-container bio-grid">
-        <div>
+        <div class="bio-main-col">
             <h2 class="section-heading"><?= e(t('aboutBioTitle')) ?></h2>
             <p class="bio-p"><?= e(t('aboutBioP1')) ?></p>
             <p class="bio-p"><?= e(t('aboutBioP2')) ?></p>
+
+            <div class="training-summary">
+                <h3 class="training-heading"><?= is_bn() ? 'বিশেষ প্রশিক্ষণপ্রাপ্ত দেশসমূহ' : 'Countries of Clinical Training' ?></h3>
+                <p class="training-countries"><?= e(t('trainingCountries')) ?></p>
+                <a href="<?= e(page_url('about')) ?>" class="btn btn-outline">
+                    <?= is_bn() ? 'সম্পূর্ণ পরিচিতি পড়ুন' : 'Read Full Profile' ?>
+                </a>
+            </div>
         </div>
-        <div class="training-summary">
-            <h3 class="training-heading"><?= is_bn() ? 'বিশেষ প্রশিক্ষণপ্রাপ্ত দেশসমূহ' : 'Countries of Clinical Training' ?></h3>
-            <p class="training-countries"><?= e(t('trainingCountries')) ?></p>
-            <a href="<?= e(page_url('about')) ?>" class="btn btn-outline">
-                <?= is_bn() ? 'সম্পূর্ণ পরিচিতি পড়ুন' : 'Read Full Profile' ?>
-            </a>
+
+        <div class="bio-media-col">
+            <?= render_ot_media_card() ?>
         </div>
     </div>
 </section>

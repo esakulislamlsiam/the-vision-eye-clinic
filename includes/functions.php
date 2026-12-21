@@ -120,13 +120,29 @@ function render_portrait_or_chart(): string
     if ($path !== '') {
         $fullPath = BASE_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($path, '/'));
         if (is_file($fullPath)) {
-            $alt = e(t('doctorName')) . ' — ' . e(is_bn() ? 'অপারেশন থিয়েটারে ফ্যাকো ও চক্ষু সার্জারী' : 'Ophthalmic and phaco surgery in theatre');
+            $alt = e(t('doctorName')) . ' — ' . e(t('doctorSpecialty'));
             $src = e(asset_url($path));
-            return '<div class="portrait-frame"><img src="' . $src . '" alt="' . $alt . '" width="708" height="885" fetchpriority="high" decoding="async"></div>';
+            return '<div class="portrait-frame"><img src="' . $src . '" alt="' . $alt . '" width="520" height="650" fetchpriority="high" decoding="async"></div>';
         }
     }
 
     return render_eye_chart_svg();
+}
+
+function render_ot_media_card(): string
+{
+    $path = trim((string) (CLINIC_CONFIG['ot_photo_path'] ?? ''));
+    if ($path === '') {
+        return '';
+    }
+    $fullPath = BASE_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, ltrim($path, '/'));
+    if (!is_file($fullPath)) {
+        return '';
+    }
+    $src = e(asset_url($path));
+    $alt = e(t('doctorName') . ' — ' . (is_bn() ? 'অপারেশন থিয়েটারে ফ্যাকো ও চক্ষু সার্জারী' : 'Phaco and ophthalmic surgery in the operating theatre'));
+    $caption = e(is_bn() ? 'অপারেশন থিয়েটারে ফ্যাকো ও মাইক্রো-সার্জারী' : 'Phaco & Eye Microsurgery in Operating Theatre');
+    return '<figure class="ot-media-frame"><img src="' . $src . '" alt="' . $alt . '" width="708" height="885" loading="lazy" decoding="async"><figcaption class="ot-media-caption">' . $caption . '</figcaption></figure>';
 }
 
 /**

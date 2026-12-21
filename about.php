@@ -24,6 +24,7 @@ require __DIR__ . '/includes/header.php';
         <div class="about-grid">
             <div class="about-visual">
                 <?= render_portrait_or_chart() ?>
+                <?= render_ot_media_card() ?>
             </div>
 
             <div class="about-content">
